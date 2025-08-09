@@ -1,7 +1,5 @@
 package dragonball.Model;
 
-import org.checkerframework.checker.units.qual.C;
-
 public class Match {
     private Character fighter1;
     private Character fighter2;
