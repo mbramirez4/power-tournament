@@ -18,7 +18,7 @@ import java.util.Stack;
 public class App {
     private static final Logger logger = LogManager.getLogger(App.class.getName());
 
-    private static Match[] createMatches(Character[] characters) {
+    public static Match[] createMatches(Character[] characters) {
         Queue<Character> fightersQueue = new LinkedList<Character>();
         for (Character character : characters) {
             fightersQueue.add(character);
@@ -50,7 +50,7 @@ public class App {
         return matchesArray;
     };
 
-    private static Stack<Character> getPowerfulFighters(Character[] characters, int minKi) {
+    public static Stack<Character> getPowerfulFighters(Character[] characters, int minKi) {
         Stack<Character> powerfulFighters = new Stack<>();
         for (Character character : characters) {
             int intKi = Integer.parseInt(character.ki.replace(".", ""));
@@ -66,7 +66,7 @@ public class App {
         return powerfulFighters;
     }
 
-    private static Bag<String> census(Character[] characters) {
+    public static Bag<String> census(Character[] characters) {
         Bag<String> razialCensus = new HashBag<>();
         for (Character character : characters) {
             razialCensus.add(character.race);

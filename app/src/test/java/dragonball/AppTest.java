@@ -3,8 +3,367 @@
  */
 package dragonball;
 
+import dragonball.Model.Character;
+import dragonball.Model.Match;
+import dragonball.App;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.apache.commons.collections4.Bag;
+import org.apache.commons.collections4.bag.HashBag;
+
+import java.util.Stack;
+import java.util.LinkedList;
+import java.util.Queue;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+// @ExtendWith(MockitoExtension.class)
+@DisplayName("App Class Tests")
 class AppTest {
+
+    private Character[] testCharacters;
+    private Character goku, vegeta, piccolo, gohan, trunks, goten;
+
+    @BeforeEach
+    void setUp() {
+        goku = new Character();
+        goku.id = 1;
+        goku.name = "Goku";
+        goku.ki = "1500000";
+        goku.maxKi = "2000000";
+        goku.race = "Saiyan";
+        goku.gender = "Male";
+
+        vegeta = new Character();
+        vegeta.id = 2;
+        vegeta.name = "Vegeta";
+        vegeta.ki = "1400000";
+        vegeta.maxKi = "1800000";
+        vegeta.race = "Saiyan";
+        vegeta.gender = "Male";
+
+        piccolo = new Character();
+        piccolo.id = 3;
+        piccolo.name = "Piccolo";
+        piccolo.ki = "800000";
+        piccolo.maxKi = "1000000";
+        piccolo.race = "Namekian";
+        piccolo.gender = "Male";
+
+        gohan = new Character();
+        gohan.id = 4;
+        gohan.name = "Gohan";
+        gohan.ki = "1200000";
+        gohan.maxKi = "1500000";
+        gohan.race = "Half-Saiyan";
+        gohan.gender = "Male";
+
+        trunks = new Character();
+        trunks.id = 5;
+        trunks.name = "Trunks";
+        trunks.ki = "1100000";
+        trunks.maxKi = "1400000";
+        trunks.race = "Half-Saiyan";
+        trunks.gender = "Male";
+
+        goten = new Character();
+        goten.id = 6;
+        goten.name = "Goten";
+        goten.ki = "900000";
+        goten.maxKi = "1200000";
+        goten.race = "Half-Saiyan";
+        goten.gender = "Male";
+
+        testCharacters = new Character[]{goku, vegeta, piccolo, gohan, trunks, goten};
+    }
+
+    @Nested
+    @DisplayName("Character Creation Tests")
+    class CharacterCreationTests {
+
+        @Test
+        @DisplayName("Should create characters with correct properties")
+        void shouldCreateCharactersWithCorrectProperties() {
+            // Test character properties
+            assertEquals("Goku", goku.name);
+            assertEquals("1500000", goku.ki);
+            assertEquals("Saiyan", goku.race);
+            assertEquals("Male", goku.gender);
+            assertEquals(1, goku.id);
+
+            assertEquals("Vegeta", vegeta.name);
+            assertEquals("1400000", vegeta.ki);
+            assertEquals("Saiyan", vegeta.race);
+        }
+
+        @Test
+        @DisplayName("Should have correct toString representation")
+        void shouldHaveCorrectToStringRepresentation() {
+            String expected = "Character{name='Goku', ki=1500000, maxKi=2000000, race='Saiyan', gender='Male'}";
+            assertEquals(expected, goku.toString());
+        }
+    }
+
+    @Nested
+    @DisplayName("Match Creation Tests")
+    class MatchCreationTests {
+
+        @Test
+        @DisplayName("Should create matches with correct number of fighters")
+        void shouldCreateMatchesWithCorrectNumberOfFighters() {
+            // Test with even number of characters
+            Character[] evenCharacters = {goku, vegeta, piccolo, gohan};
+            Match[] matches = App.createMatches(evenCharacters);
+
+            assertEquals(2, matches.length);
+            assertNotNull(matches[0]);
+            assertNotNull(matches[1]);
+        }
+
+        @Test
+        @DisplayName("Should handle odd number of characters")
+        void shouldHandleOddNumberOfCharacters() {
+            Character[] oddCharacters = {goku, vegeta, piccolo};
+            Match[] matches = App.createMatches(oddCharacters);
+
+            assertEquals(1, matches.length);
+            assertNotNull(matches[0]);
+        }
+
+        @Test
+        @DisplayName("Should create matches with correct fighter assignments")
+        void shouldCreateMatchesWithCorrectFighterAssignments() {
+            Character[] characters = {goku, vegeta, piccolo, gohan};
+            Match[] matches = App.createMatches(characters);
+
+            assertEquals("Goku", matches[0].toString().contains("Goku") ? "Goku" : "Piccolo");
+            assertEquals("Piccolo", matches[0].toString().contains("Piccolo") ? "Piccolo" : "Goku");
+
+            assertEquals("Vegeta", matches[1].toString().contains("Vegeta") ? "Vegeta" : "Gohan");
+            assertEquals("Gohan", matches[1].toString().contains("Gohan") ? "Gohan" : "Vegeta");
+        }
+
+        @Test
+        @DisplayName("Should handle empty character array")
+        void shouldHandleEmptyCharacterArray() {
+            Character[] emptyCharacters = {};
+            Match[] matches = App.createMatches(emptyCharacters);
+
+            assertEquals(0, matches.length);
+        }
+
+        @Test
+        @DisplayName("Should handle single character")
+        void shouldHandleSingleCharacter() {
+            Character[] singleCharacter = {goku};
+            Match[] matches = App.createMatches(singleCharacter);
+
+            assertEquals(0, matches.length);
+        }
+    }
+
+    @Nested
+    @DisplayName("Powerful Fighters Tests")
+    class PowerfulFightersTests {
+
+        @Test
+        @DisplayName("Should identify powerful fighters above minimum ki")
+        void shouldIdentifyPowerfulFightersAboveMinimumKi() {
+            Stack<Character> powerfulFighters = App.getPowerfulFighters(testCharacters, 1000000);
+
+            assertEquals(4, powerfulFighters.size());
+            
+            boolean hasGoku = false, hasVegeta = false, hasGohan = false, hasTrunks = false;
+            while (!powerfulFighters.isEmpty()) {
+                Character fighter = powerfulFighters.pop();
+                if (fighter.name.equals("Goku")) hasGoku = true;
+                if (fighter.name.equals("Vegeta")) hasVegeta = true;
+                if (fighter.name.equals("Gohan")) hasGohan = true;
+                if (fighter.name.equals("Trunks")) hasTrunks = true;
+            }
+            
+            assertTrue(hasGoku);
+            assertTrue(hasVegeta);
+            assertTrue(hasGohan);
+            assertTrue(hasTrunks);
+        }
+
+        @Test
+        @DisplayName("Should exclude weak fighters below minimum ki")
+        void shouldExcludeWeakFightersBelowMinimumKi() {
+            Stack<Character> powerfulFighters = App.getPowerfulFighters(testCharacters, 1000000);
+
+            // Should exclude Piccolo (800000) and Goten (900000)
+            boolean hasPiccolo = false, hasGoten = false;
+            while (!powerfulFighters.isEmpty()) {
+                Character fighter = powerfulFighters.pop();
+                if (fighter.name.equals("Piccolo")) hasPiccolo = true;
+                if (fighter.name.equals("Goten")) hasGoten = true;
+            }
+            
+            assertFalse(hasPiccolo);
+            assertFalse(hasGoten);
+        }
+
+        @Test
+        @DisplayName("Should handle very high ki threshold")
+        void shouldHandleVeryHighKiThreshold() {
+            Stack<Character> powerfulFighters = App.getPowerfulFighters(testCharacters, 2000000);
+
+            assertEquals(0, powerfulFighters.size());
+        }
+
+        @Test
+        @DisplayName("Should handle very low ki threshold")
+        void shouldHandleVeryLowKiThreshold() {
+            Stack<Character> powerfulFighters = App.getPowerfulFighters(testCharacters, 100000);
+
+            // All characters should be included
+            assertEquals(6, powerfulFighters.size());
+        }
+
+        @Test
+        @DisplayName("Should handle empty character array")
+        void shouldHandleEmptyCharacterArray() {
+            Character[] emptyCharacters = {};
+            Stack<Character> powerfulFighters = App.getPowerfulFighters(emptyCharacters, 1000000);
+
+            assertEquals(0, powerfulFighters.size());
+        }
+
+        @Test
+        @DisplayName("Should handle characters with decimal ki values")
+        void shouldHandleCharactersWithDecimalKiValues() {
+            Character decimalCharacter = new Character();
+            decimalCharacter.name = "Test";
+            decimalCharacter.ki = "1500000.5";
+            
+            Character[] characters = {decimalCharacter};
+            Stack<Character> powerfulFighters = App.getPowerfulFighters(characters, 1000000);
+
+            assertEquals(1, powerfulFighters.size());
+            assertEquals("Test", powerfulFighters.pop().name);
+        }
+    }
+
+    @Nested
+    @DisplayName("Census Tests")
+    class CensusTests {
+
+        @Test
+        @DisplayName("Should count races correctly")
+        void shouldCountRacesCorrectly() {
+            Bag<String> census = App.census(testCharacters);
+
+            assertEquals(2, census.getCount("Saiyan"));
+            assertEquals(1, census.getCount("Namekian"));
+            assertEquals(3, census.getCount("Half-Saiyan"));
+        }
+
+        @Test
+        @DisplayName("Should return correct unique race count")
+        void shouldReturnCorrectUniqueRaceCount() {
+            Bag<String> census = App.census(testCharacters);
+
+            assertEquals(3, census.uniqueSet().size());
+        }
+
+        @Test
+        @DisplayName("Should handle empty character array")
+        void shouldHandleEmptyCharacterArray() {
+            Character[] emptyCharacters = {};
+            Bag<String> census = App.census(emptyCharacters);
+
+            assertEquals(0, census.size());
+            assertEquals(0, census.uniqueSet().size());
+        }
+
+        @Test
+        @DisplayName("Should handle single character")
+        void shouldHandleSingleCharacter() {
+            Character[] singleCharacter = {goku};
+            Bag<String> census = App.census(singleCharacter);
+
+            assertEquals(1, census.size());
+            assertEquals(1, census.getCount("Saiyan"));
+            assertEquals(1, census.uniqueSet().size());
+        }
+
+        @Test
+        @DisplayName("Should handle characters with null race")
+        void shouldHandleCharactersWithNullRace() {
+            Character nullRaceCharacter = new Character();
+            nullRaceCharacter.name = "Test";
+            nullRaceCharacter.race = null;
+            
+            Character[] characters = {nullRaceCharacter};
+            Bag<String> census = App.census(characters);
+
+            assertEquals(1, census.size());
+            assertEquals(1, census.getCount(null));
+        }
+
+        @Test
+        @DisplayName("Should handle characters with empty race")
+        void shouldHandleCharactersWithEmptyRace() {
+            Character emptyRaceCharacter = new Character();
+            emptyRaceCharacter.name = "Test";
+            emptyRaceCharacter.race = "";
+            
+            Character[] characters = {emptyRaceCharacter};
+            Bag<String> census = App.census(characters);
+
+            assertEquals(1, census.size());
+            assertEquals(1, census.getCount(""));
+        }
+    }
+
+    @Nested
+    @DisplayName("Integration Tests")
+    class IntegrationTests {
+
+        @Test
+        @DisplayName("Should process complete workflow with test data")
+        void shouldProcessCompleteWorkflowWithTestData() {
+            // Test the complete workflow
+            Match[] matches = App.createMatches(testCharacters);
+            Stack<Character> powerfulFighters = App.getPowerfulFighters(testCharacters, 1000000);
+            Bag<String> census = App.census(testCharacters);
+
+            // Verify matches
+            assertEquals(3, matches.length);
+
+            // Verify powerful fighters
+            assertEquals(4, powerfulFighters.size());
+
+            // Verify census
+            assertEquals(6, census.size());
+            assertEquals(3, census.uniqueSet().size());
+        }
+
+        @Test
+        @DisplayName("Should handle edge case with minimum viable data")
+        void shouldHandleEdgeCaseWithMinimumViableData() {
+            Character[] minimalCharacters = {goku, vegeta};
+            
+            Match[] matches = App.createMatches(minimalCharacters);
+            Stack<Character> powerfulFighters = App.getPowerfulFighters(minimalCharacters, 1000000);
+            Bag<String> census = App.census(minimalCharacters);
+
+            assertEquals(1, matches.length);
+            assertEquals(2, powerfulFighters.size());
+            assertEquals(2, census.size());
+            assertEquals(1, census.uniqueSet().size());
+        }
+
+        @Test
+        @DisplayName("Perform the complete workflow with in the main method")
+        void performTheCompleteWorkflowWithInTheMainMethod() {
+            assertDoesNotThrow(() -> App.main(new String[0]));
+        }
+    }
 }
